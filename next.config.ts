@@ -1,7 +1,12 @@
-import type { NextConfig } from "next";
+import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
-  /* config options here */
+	async redirects() {
+		return [
+			{ source: '/compression-ratio', destination: '/compression-ratio/static', permanent: false },
+			{ source: '/injector', destination: '/injector/calculator', permanent: false },
+		];
+	},
 };
 
 export default nextConfig;

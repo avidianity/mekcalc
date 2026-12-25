@@ -1,53 +1,50 @@
-import type { Metadata } from 'next';
-import { Geist, Geist_Mono } from 'next/font/google';
+import type { Metadata, Viewport } from 'next';
+import { Archivo } from 'next/font/google';
+import { ThemeProvider } from 'next-themes';
 import '@/app/globals.css';
-import { ThemeProvider } from '@/components/theme-provider';
-import ThemeToggle from '@/components/theme-toggle';
-import AuthButton from '@/components/auth/auth-button';
-import { TooltipProvider } from '@/components/ui/tooltip';
+import EngineBar from '@/components/engine/engine-bar';
+import EngineDialogs from '@/components/engine/engine-dialogs';
+import SessionSync from '@/components/shell/session-sync';
+import SiteHeader from '@/components/shell/site-header';
 import { Toaster } from '@/components/ui/sonner';
 
-const geistSans = Geist({
-	variable: '--font-geist-sans',
+const archivo = Archivo({
+	variable: '--font-archivo',
 	subsets: ['latin'],
-});
-
-const geistMono = Geist_Mono({
-	variable: '--font-geist-mono',
-	subsets: ['latin'],
+	axes: ['wdth'],
 });
 
 export const metadata: Metadata = {
-	title: 'MekCalc',
+	title: { default: 'MekCalc', template: '%s | MekCalc' },
 	description:
-		'is an advanced tool for redesigning 4-stroke engines, ideal for racers and daily modification enthusiasts.',
+		'Calculators for building 4-stroke motorcycle engines: displacement, compression, cam timing, piston speed, injectors and gearing.',
+	appleWebApp: { title: 'MekCalc', capable: true },
 };
 
-export default function RootLayout({
-	children,
-}: Readonly<{
-	children: React.ReactNode;
-}>) {
+export const viewport: Viewport = {
+	themeColor: [
+		{ media: '(prefers-color-scheme: light)', color: '#d9dee1' },
+		{ media: '(prefers-color-scheme: dark)', color: '#202427' },
+	],
+};
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
 	return (
-		<html lang='en'>
-			<body
-				className={`${geistSans.variable} ${geistMono.variable} antialiased md:h-screen relative`}
-			>
-				<TooltipProvider>
-					<ThemeProvider
-						attribute='class'
-						defaultTheme='system'
-						enableSystem
-						disableTransitionOnChange
-					>
-						<div className='fixed top-1 right-1 flex items-center justify-center gap-2'>
-							<ThemeToggle />
-							<AuthButton />
-						</div>
-						{children}
-					</ThemeProvider>
-				</TooltipProvider>
-				<Toaster />
+		<html lang='en' className={archivo.variable} suppressHydrationWarning>
+			<body className='min-h-dvh'>
+				<ThemeProvider
+					attribute='class'
+					defaultTheme='system'
+					enableSystem
+					disableTransitionOnChange
+				>
+					<SessionSync />
+					<SiteHeader />
+					<EngineBar />
+					{children}
+					<EngineDialogs />
+					<Toaster />
+				</ThemeProvider>
 			</body>
 		</html>
 	);
